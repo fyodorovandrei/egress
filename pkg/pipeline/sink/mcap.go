@@ -33,6 +33,7 @@ import (
 	"github.com/livekit/egress/pkg/mcap/foxglove"
 	"github.com/livekit/egress/pkg/pipeline/builder"
 	"github.com/livekit/egress/pkg/pipeline/sink/uploader"
+	"github.com/livekit/egress/pkg/pipeline/watchdog"
 	"github.com/livekit/egress/pkg/stats"
 	"github.com/livekit/egress/pkg/types"
 	"github.com/livekit/protocol/logger"
@@ -65,6 +66,7 @@ func newMCAPSink(
 	o *config.FileConfig,
 	callbacks *gstreamer.Callbacks,
 	monitor *stats.HandlerMonitor,
+	wd *watchdog.Watchdog,
 	startedAt func() int64,
 ) (*MCAPSink, error) {
 	u, err := uploader.New(o.StorageConfig, conf.BackupConfig, monitor, conf.StorageObserver, conf.Info)
@@ -87,6 +89,7 @@ func newMCAPSink(
 		return nil, err
 	}
 	s.base = &base{bin: s.mcapBin.Bin}
+	watchInput(wd, s.mcapBin.Bin, types.EgressTypeFile, string(o.OutputType))
 	return s, nil
 }
 
